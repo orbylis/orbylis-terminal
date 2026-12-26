@@ -288,6 +288,8 @@ namespace Terminal {
 
             content = box;
             add_css_class ("terminal-window");
+            // Stained Glass: the terminal paints itself, so only the bars are left as glass
+            add_css_class ("glass");
 
             bind_property ("title", title_label, "label");
 
