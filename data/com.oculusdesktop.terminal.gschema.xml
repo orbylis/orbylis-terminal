@@ -87,7 +87,7 @@
     <key name="follow-system-style" type="b">
       <default>false</default>
       <summary>Follow the FreeDesktop.org dark style preference</summary>
-      <description>Use the Dark style if the system prefers a dark style, or Solarized Light otherwise. Overrides control of prefer-dark-style.</description>
+      <description>Use the desktop theme's dark colors if the system prefers a dark style, and its light colors otherwise. Overrides control of prefer-dark-style.</description>
     </key>
     <key name="natural-copy-paste" type="b">
       <default>true</default>

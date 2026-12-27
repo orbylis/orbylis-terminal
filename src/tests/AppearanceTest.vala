@@ -40,7 +40,8 @@ void test_palettes () {
     var light = Terminal.Themes.get_rgba_palette (Terminal.Themes.LIGHT);
     assert_cmpint (dark.length, CompareOperator.EQ, Terminal.Themes.PALETTE_SIZE);
     // Background, then foreground, then cursor
-    assert_true (dark[16].equal (rgba ("#2E2E2E")));
+    // Without a settings portal the desktop theme is Watson
+    assert_true (dark[16].equal (rgba ("#303030")));
     assert_true (light[16].equal (rgba ("#FDF6E3")));
     assert_true (Terminal.Themes.get_rgba_palette (Terminal.Themes.HIGH_CONTRAST)[17].equal (rgba ("#333333")));
 
@@ -57,8 +58,68 @@ void test_broken_palette () {
     Test.expect_message (null, LogLevelFlags.LEVEL_CRITICAL, "*nonsense*not valid*");
     var palette = Terminal.Themes.get_rgba_palette (Terminal.Themes.CUSTOM);
     Test.assert_expected_messages ();
-    assert_true (palette[1].equal (rgba ("#dc322f")));
+    assert_true (palette[1].equal (rgba ("#f07171")));
     assert_false ("nonsense" in settings ().get_string ("palette"));
+}
+
+// WCAG 2's contrast ratio between two opaque colours
+double contrast_ratio (Gdk.RGBA a, Gdk.RGBA b) {
+    var one = luminance (a) + 0.05;
+    var other = luminance (b) + 0.05;
+    return double.max (one, other) / double.min (one, other);
+}
+
+double luminance (Gdk.RGBA color) {
+    return 0.2126 * linear (color.red) + 0.7152 * linear (color.green) + 0.0722 * linear (color.blue);
+}
+
+double linear (double channel) {
+    return channel <= 0.04045 ? channel / 12.92 : Math.pow ((channel + 0.055) / 1.055, 2.4);
+}
+
+// Every desktop theme's palettes are readable: each colour used as text on the background, and black on each colour
+// used behind it (as status bars do)
+void test_theme_contrast () {
+    foreach (unowned var theme in new string[] { "watson", "stained-glass", "tokyo" }) {
+        foreach (var dark in new bool[] { false, true }) {
+            var colors = Terminal.Themes.get_desktop_palette (theme, dark);
+            assert_cmpint (colors.length, CompareOperator.EQ, Terminal.Themes.PALETTE_SIZE);
+            var background = rgba (colors[16]);
+            // 0 is black, which is there to be a background; 16 is the background itself
+            for (int i = 1; i < colors.length; i++) {
+                if (i != 16 && contrast_ratio (rgba (colors[i]), background) < 4.5) {
+                    error ("%s %s: colour %i, %s, has too little contrast on %s",
+                           theme, dark ? "dark" : "light", i, colors[i], colors[16]);
+                }
+            }
+            for (int i = 1; i <= 6; i++) {
+                assert_true (contrast_ratio (rgba (colors[0]), rgba (colors[i])) >= 3.0);
+            }
+        }
+    }
+}
+
+// Dark and Light follow the desktop theme as it changes; Solarized Light, High Contrast and Custom don't
+void test_follows_desktop_theme () {
+    var solarized = Terminal.Themes.get_rgba_palette (Terminal.Themes.LIGHT);
+    var high_contrast = Terminal.Themes.get_rgba_palette (Terminal.Themes.HIGH_CONTRAST);
+    var window = new Gtk.Window ();
+    var popover = new Terminal.SettingsPopover ();
+    popover.set_parent (window);
+
+    portal.switch_theme ("tokyo");
+    assert_true (Terminal.Themes.get_rgba_palette (Terminal.Themes.DARK)[16].equal (rgba ("#1a1b26")));
+    assert_true (Terminal.Themes.get_rgba_palette (Terminal.Themes.THEME_LIGHT)[16].equal (rgba ("#e1e2e7")));
+    assert_true (Terminal.Themes.get_rgba_palette (Terminal.Themes.LIGHT)[16].equal (solarized[16]));
+    assert_true (Terminal.Themes.get_rgba_palette (Terminal.Themes.HIGH_CONTRAST)[17].equal (high_contrast[17]));
+
+    portal.switch_theme ("stained-glass");
+    assert_true (Terminal.Themes.get_rgba_palette (Terminal.Themes.DARK)[16].equal (rgba ("#303030")));
+    assert_true (Terminal.Themes.get_rgba_palette (Terminal.Themes.THEME_LIGHT)[16].equal (rgba ("#fafafa")));
+
+    portal.switch_theme ("watson");
+    popover.unparent ();
+    window.destroy ();
 }
 
 void test_theme_sets_style () {
@@ -189,9 +250,92 @@ void test_settings_popover () {
     window.destroy ();
 }
 
+// A stand-in settings portal, which answers from a thread of its own because the theme reader calls it synchronously
+[DBus (name = "org.freedesktop.portal.Settings")]
+public class FakePortal : Object {
+    public signal void setting_changed (string namespace_, string key, Variant value);
+
+    [DBus (visible = false)]
+    public string theme = "watson";
+
+    private DBusConnection connection;
+    private MainContext context = new MainContext ();
+
+    [DBus (name = "Read")]
+    public Variant read_setting (string namespace_, string key) throws DBusError, IOError {
+        // Granite's own question; without an answer it turns to the system bus, which is not here
+        if (namespace_ == "org.freedesktop.appearance" && key == "color-scheme") {
+            return new Variant.variant (new Variant.uint32 (0));
+        }
+        if (namespace_ != "io.elementary.settings-daemon.interface" || key != "theme") {
+            throw new DBusError.FAILED ("Requested setting not found");
+        }
+        return new Variant.variant (new Variant.string (theme));
+    }
+
+    [DBus (visible = false)]
+    public void serve (string address) {
+        var ready = new AsyncQueue<string> ();
+        new Thread<void*> ("portal", () => {
+            context.push_thread_default ();
+            try {
+                connection = new DBusConnection.for_address_sync (
+                    address, DBusConnectionFlags.AUTHENTICATION_CLIENT | DBusConnectionFlags.MESSAGE_BUS_CONNECTION
+                );
+                connection.register_object ("/org/freedesktop/portal/desktop", this);
+                connection.call_sync (
+                    "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "RequestName",
+                    new Variant ("(su)", "org.freedesktop.portal.Desktop", 4), null, DBusCallFlags.NONE, -1
+                );
+            } catch (Error e) {
+                error (e.message);
+            }
+            ready.push ("ready");
+            new MainLoop (context).run ();
+            return null;
+        });
+        ready.pop ();
+    }
+
+    // Switch, and wait until the reader has heard
+    [DBus (visible = false)]
+    public void switch_theme (string name) {
+        theme = name;
+        try {
+            connection.emit_signal (
+                null, "/org/freedesktop/portal/desktop", "org.freedesktop.portal.Settings", "SettingChanged",
+                new Variant ("(ssv)", "io.elementary.settings-daemon.interface", "theme", new Variant.string (name))
+            );
+        } catch (Error e) {
+            error (e.message);
+        }
+        var deadline = get_monotonic_time () + 5 * TimeSpan.SECOND;
+        while (Marble.DesktopTheme.get_default ().name != name && get_monotonic_time () < deadline) {
+            MainContext.default ().iteration (false);
+        }
+        assert_cmpstr (Marble.DesktopTheme.get_default ().name, CompareOperator.EQ, name);
+    }
+}
+
+FakePortal portal;
+
 public static int main (string[] args) {
     Test.init (ref args);
     Log.set_always_fatal (LogLevelFlags.LEVEL_ERROR | LogLevelFlags.LEVEL_CRITICAL);
+    // Before GTK starts its threads. The bus is left to GTestDBus's watcher, which stops it once this process is gone
+    var bus = new TestDBus (TestDBusFlags.NONE);
+    var display = Environment.get_variable ("DISPLAY");
+    var wayland = Environment.get_variable ("WAYLAND_DISPLAY");
+    bus.up ();
+    // up () takes the display away along with the session bus
+    if (display != null) {
+        Environment.set_variable ("DISPLAY", display, true);
+    }
+    if (wayland != null) {
+        Environment.set_variable ("WAYLAND_DISPLAY", wayland, true);
+    }
+    portal = new FakePortal ();
+    portal.serve (bus.get_bus_address ());
     if (!Gtk.init_check ()) {
         return 77;
     }
@@ -202,6 +346,8 @@ public static int main (string[] args) {
     var suite = new TestSuite ("appearance");
     suite.add (new TestCase ("palettes", reset, test_palettes, reset));
     suite.add (new TestCase ("broken-palette", reset, test_broken_palette, reset));
+    suite.add (new TestCase ("theme-contrast", reset, test_theme_contrast, reset));
+    suite.add (new TestCase ("desktop-theme", reset, test_follows_desktop_theme, reset));
     suite.add (new TestCase ("style", reset, test_theme_sets_style, reset));
     suite.add (new TestCase ("color-preferences", reset, test_color_preferences, reset));
     suite.add (new TestCase ("settings-popover", reset, test_settings_popover, reset));

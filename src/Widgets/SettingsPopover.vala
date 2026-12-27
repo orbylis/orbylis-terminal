@@ -172,6 +172,9 @@ public sealed class Terminal.SettingsPopover : Gtk.Popover {
 
         follow_system_button.bind_property ("active", theme_revealer, "reveal-child", SYNC_CREATE | INVERT_BOOLEAN);
 
+        // The Dark button shows the desktop theme's palette
+        Marble.DesktopTheme.get_default ().notify["name"].connect (dark_button.update_theme_provider);
+
         Application.settings.changed.connect ((s, n) => {
             if (n == "background" || n == "foreground") {
                 custom_button.update_theme_provider ();

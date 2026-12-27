@@ -158,6 +158,7 @@ namespace Terminal {
 
             var granite_settings = Granite.Settings.get_default ();
             granite_settings.notify["prefers-color-scheme"].connect (update_theme);
+            Marble.DesktopTheme.get_default ().notify["name"].connect (update_theme);
             Application.settings.changed["audible-bell"].connect (update_audible_bell);
             Application.settings.changed["background"].connect (update_theme);
             Application.settings.changed["cursor-color"].connect (update_theme);
@@ -840,7 +841,7 @@ namespace Terminal {
                 if (system_prefers_dark) {
                     theme_palette = Themes.get_rgba_palette (Themes.DARK);
                 } else {
-                    theme_palette = Themes.get_rgba_palette (Themes.LIGHT);
+                    theme_palette = Themes.get_rgba_palette (Themes.THEME_LIGHT);
                 }
             } else {
                 gtk_settings.gtk_application_prefer_dark_theme = Application.settings.get_boolean ("prefer-dark-style");
