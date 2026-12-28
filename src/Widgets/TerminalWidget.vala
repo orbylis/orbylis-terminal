@@ -156,8 +156,7 @@ namespace Terminal {
             update_cursor_shape ();
             update_theme ();
 
-            var granite_settings = Granite.Settings.get_default ();
-            granite_settings.notify["prefers-color-scheme"].connect (update_theme);
+            Gtk.Settings.get_default ().notify["gtk-interface-color-scheme"].connect (update_theme);
             Marble.DesktopTheme.get_default ().notify["name"].connect (update_theme);
             Application.settings.changed["audible-bell"].connect (update_audible_bell);
             Application.settings.changed["background"].connect (update_theme);
@@ -831,12 +830,20 @@ namespace Terminal {
             return state_icon;
         }
 
+        // Granite puts the choice into GTK; DEFAULT follows the system again
+        private static void set_color_scheme (Gtk.InterfaceColorScheme scheme) {
+            unowned var style_manager = Granite.StyleManager.get_default ();
+            if (style_manager.color_scheme != scheme) {
+                style_manager.color_scheme = scheme;
+            }
+        }
+
         private void update_theme () {
             var gtk_settings = Gtk.Settings.get_default ();
             var theme_palette = new Gdk.RGBA[Themes.PALETTE_SIZE];
             if (Application.settings.get_boolean ("follow-system-style")) {
-                var system_prefers_dark = Granite.Settings.get_default ().prefers_color_scheme == Granite.Settings.ColorScheme.DARK;
-                gtk_settings.gtk_application_prefer_dark_theme = system_prefers_dark;
+                set_color_scheme (DEFAULT);
+                var system_prefers_dark = gtk_settings.gtk_interface_color_scheme == DARK;
 
                 if (system_prefers_dark) {
                     theme_palette = Themes.get_rgba_palette (Themes.DARK);
@@ -844,7 +851,7 @@ namespace Terminal {
                     theme_palette = Themes.get_rgba_palette (Themes.THEME_LIGHT);
                 }
             } else {
-                gtk_settings.gtk_application_prefer_dark_theme = Application.settings.get_boolean ("prefer-dark-style");
+                set_color_scheme (Application.settings.get_boolean ("prefer-dark-style") ? Gtk.InterfaceColorScheme.DARK : Gtk.InterfaceColorScheme.LIGHT);
                 theme_palette = Themes.get_rgba_palette (Application.settings.get_string ("theme"));
             }
 

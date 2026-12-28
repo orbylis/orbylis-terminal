@@ -24,11 +24,11 @@ BuildRequires:  pkgconfig(ghostty-gtk-1)
 BuildRequires:  pkgconfig(gio-2.0)
 BuildRequires:  pkgconfig(glib-2.0)
 BuildRequires:  pkgconfig(gobject-2.0)
-BuildRequires:  pkgconfig(granite-7)
+BuildRequires:  pkgconfig(granite-9)
 BuildRequires:  pkgconfig(gtk4)
 BuildRequires:  pkgconfig(json-glib-1.0)
 BuildRequires:  pkgconfig(libadwaita-1)
-BuildRequires:  pkgconfig(marble-7)
+BuildRequires:  pkgconfig(marble-9)
 
 %description
 The terminal of Oculus Desktop, with tabs, split views and protection against
