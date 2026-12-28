@@ -196,7 +196,7 @@ namespace Terminal {
                 ellipsize = Pango.EllipsizeMode.END
             };
 
-            title_label.add_css_class (Granite.STYLE_CLASS_TITLE_LABEL);
+            title_label.add_css_class ("title");
 
             title_stack = new Gtk.Stack () {
                 transition_type = Gtk.StackTransitionType.SLIDE_UP_DOWN,
