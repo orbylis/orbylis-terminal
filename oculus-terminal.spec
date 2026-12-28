@@ -38,7 +38,7 @@ It originated at elementary OS (https://github.com/elementary/terminal) and is
 now maintained by Oculus Desktop.
 
 %prep
-%autosetup -p1 -n oculus-terminal-27.0-19
+%autosetup -p1
 
 %build
 %meson 
