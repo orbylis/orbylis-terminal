@@ -828,12 +828,12 @@ void test_settings_reach_terminals () {
     settings ().set_boolean ("audible-bell", true);
     assert_true (term.audible_bell);
     settings ().set_boolean ("prefer-dark-style", false);
-    assert_false (gtk.gtk_application_prefer_dark_theme);
+    assert_false (gtk.gtk_interface_color_scheme == Gtk.InterfaceColorScheme.DARK);
     settings ().set_boolean ("prefer-dark-style", true);
-    assert_true (gtk.gtk_application_prefer_dark_theme);
+    assert_true (gtk.gtk_interface_color_scheme == Gtk.InterfaceColorScheme.DARK);
     // Following the system overrides it (no system preference here: light)
     settings ().set_boolean ("follow-system-style", true);
-    assert_false (gtk.gtk_application_prefer_dark_theme);
+    assert_false (gtk.gtk_interface_color_scheme == Gtk.InterfaceColorScheme.DARK);
 
     settings ().set_enum ("tab-bar-behavior", 1);
     assert_true (window.notebook.tab_bar.autohide);
