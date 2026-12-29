@@ -18,7 +18,7 @@
 */
 
 namespace Terminal {
-    [DBus (name="com.oculusdesktop.terminal")]
+    [DBus (name="org.orbylis.terminal")]
     public class DBus {
         [DBus (visible = false)]
         public signal void finished_process (string terminal_id, string process, int exit_status);

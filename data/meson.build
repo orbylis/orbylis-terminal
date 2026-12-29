@@ -57,7 +57,7 @@ install_data(
 )
 
 install_data(
-    'icons' / 'oculus-toolbox-symbolic.svg',
+    'icons' / 'orbylis-toolbox-symbolic.svg',
     install_dir: datadir / 'icons' / 'hicolor' / 'symbolic' / 'status'
 )
 
@@ -79,5 +79,5 @@ if desktop_file_validate.found()
 endif
 
 install_man(
-    'com.oculusdesktop.terminal.1'
+    'org.orbylis.terminal.1'
 )

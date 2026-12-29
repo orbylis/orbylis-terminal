@@ -1,5 +1,5 @@
 project(
-    'com.oculusdesktop.terminal',
+    'org.orbylis.terminal',
     'vala', 'c',
     version: '27.0',
     meson_version: '>=0.60'

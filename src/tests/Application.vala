@@ -12,7 +12,7 @@ namespace Terminal.Test.Application {
 
     private void setup () {
         application = new Terminal.Application () {
-            application_id = "com.oculusdesktop.terminal.tests.application",
+            application_id = "org.orbylis.terminal.tests.application",
             is_testing = true
         };
 
@@ -108,19 +108,19 @@ namespace Terminal.Test.Application {
 
         // local command line: any instance from terminal
         GLib.Test.add_func ("/application/cli/commandline", () => {
-            cli ({ "com.oculusdesktop.terminal", "--commandline=true" }, (dict) => {
+            cli ({ "org.orbylis.terminal", "--commandline=true" }, (dict) => {
                 assert_true ("commandline" in dict);
                 unowned var commandline = dict.lookup_value ("commandline", null).get_bytestring ();
                 assert_cmpstr (commandline, CompareOperator.EQ, "true");
             });
 
-            cli ({ "com.oculusdesktop.terminal", "-x", "echo", "-e", "true\tfalse" }, (dict) => {
+            cli ({ "org.orbylis.terminal", "-x", "echo", "-e", "true\tfalse" }, (dict) => {
                 assert_true ("commandline" in dict);
                 unowned var commandline = dict.lookup_value ("commandline", null).get_bytestring ();
                 assert_cmpstr (commandline, CompareOperator.EQ, "echo -e true\\tfalse");
             });
 
-            cli ({ "com.oculusdesktop.terminal", "--commandline", "echo", "true" }, (dict) => {
+            cli ({ "org.orbylis.terminal", "--commandline", "echo", "true" }, (dict) => {
                 assert_true ("commandline" in dict);
                 unowned var commandline = dict.lookup_value ("commandline", null).get_bytestring ();
                 assert_cmpstr (commandline, CompareOperator.EQ, "echo true");
@@ -131,7 +131,7 @@ namespace Terminal.Test.Application {
             unowned var working_directory = GLib.Test.get_dir (GLib.Test.FileType.DIST);
             var cwd = Environment.get_current_dir ();
 
-            cli ({ "com.oculusdesktop.terminal", "-w", working_directory }, (dict) => {
+            cli ({ "org.orbylis.terminal", "-w", working_directory }, (dict) => {
                 assert_false ("working-dir" in dict);
                 var current_directory = Environment.get_current_dir ();
                 assert_cmpstr (current_directory, CompareOperator.EQ, working_directory);

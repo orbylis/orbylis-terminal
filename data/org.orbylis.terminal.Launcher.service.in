@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=org.orbylis.terminal.Launcher
+Exec=@bindir@/org.orbylis.terminal --gapplication-service

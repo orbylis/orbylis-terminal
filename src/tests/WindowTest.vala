@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 Oculus Desktop Project
+ * Copyright 2026 Orbylis Desktop Project
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -240,7 +240,7 @@ void call_app (string iface, string method, Variant args) {
 
 // Runs the application's own reading of the command line, and hands back what it made of it
 VariantDict? parse (string[] words) {
-    var instance = new Terminal.Application () { application_id = "com.oculusdesktop.terminal.tests.cli" };
+    var instance = new Terminal.Application () { application_id = "org.orbylis.terminal.tests.cli" };
     VariantDict? result = null;
     instance.handle_local_options.connect_after ((options) => {
         result = options;
@@ -377,7 +377,7 @@ void test_activate_and_actions () {
     assert_cmpuint (windows (), CompareOperator.EQ, 3);
     app.activate_action ("NewToolboxWindow", null);
     assert_cmpuint (windows (), CompareOperator.EQ, 4);
-    wait_for (() => count (shell_log, "oculus-toolbox-enter") == 1, "the toolbox command");
+    wait_for (() => count (shell_log, "orbylis-toolbox-enter") == 1, "the toolbox command");
 
     app.activate_action ("quit", null);
     wait_for (() => windows () == 0, "every window to close");
@@ -958,7 +958,7 @@ void test_shell_notifications () {
     view.selected_page = view.tab_view.get_nth_page (1);
     spin (100);
 
-    var iface = "com.oculusdesktop.terminal";
+    var iface = "org.orbylis.terminal";
     call_app (iface, "RequestAttention", new Variant ("(ss)", other.terminal_id, "look"));
     assert_true (other.tab_state == Terminal.TerminalWidget.TabState.ATTENTION);
     assert_true (view.tab_view.get_nth_page (0).needs_attention);
@@ -1158,7 +1158,7 @@ while IFS= read -r line; do
     printf '$ '
 done
 """);
-    write_script ("oculus-toolbox-enter", "echo oculus-toolbox-enter >> '" + shell_log + "'\nexec cat\n");
+    write_script ("orbylis-toolbox-enter", "echo orbylis-toolbox-enter >> '" + shell_log + "'\nexec cat\n");
     write_script ("opener", "printf '%s\\n' \"$@\" >> '" + open_log + "'\n");
 
     var apps = folder ("data/applications");
@@ -1205,7 +1205,7 @@ public int main (string[] args) {
     Environment.set_current_dir (Environment.get_home_dir ());
 
     app = new Terminal.Application () {
-        application_id = "com.oculusdesktop.terminal.tests.window",
+        application_id = "org.orbylis.terminal.tests.window",
         is_testing = true
     };
     try {

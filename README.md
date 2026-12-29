@@ -26,16 +26,16 @@ Run `meson` to configure the build environment and then `ninja test` to build an
     cd build
     ninja test
 
-To install, use `ninja install`, then execute with `com.oculusdesktop.terminal`
+To install, use `ninja install`, then execute with `org.orbylis.terminal`
 
     sudo ninja install
-    com.oculusdesktop.terminal
+    org.orbylis.terminal
 
 ## Notifications
 
 Terminal implements process completion notifications. They are enabled for BASH and FISH automatically. To enable them for ZSH, add the following line to .zshrc:
 
-    builtin . /usr/share/com.oculusdesktop.terminal/enable-zsh-completion-notifications || builtin true
+    builtin . /usr/share/org.orbylis.terminal/enable-zsh-completion-notifications || builtin true
 
 DISTRIBUTORS: depending on the policy of your distribution, either inform the user about this via the default mechanism for your distribution (for DIY distros like Arch), or add that line to `/etc/zshrc` automatically on installation (for preconfigured distros like Ubuntu).
 
@@ -53,8 +53,8 @@ Long-running interactive programs (for example AI agents) can ask the terminal t
 Each tab exports its identifier as `PANTHEON_TERMINAL_ID`. A program can request attention with a single DBus call:
 
     dbus-send --type=method_call --session \
-        --dest=com.oculusdesktop.terminal /com/oculusdesktop/terminal \
-        com.oculusdesktop.terminal.RequestAttention \
+        --dest=org.orbylis.terminal /org/orbylis/terminal \
+        org.orbylis.terminal.RequestAttention \
         string:"$PANTHEON_TERMINAL_ID" \
         string:"Waiting for confirmation"
 

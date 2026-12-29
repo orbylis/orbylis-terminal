@@ -1,11 +1,11 @@
 #!/bin/bash
 # End-to-end check of the Launcher bridge on a private D-Bus session and a headless mutter, so nothing touches the
 # live desktop. Needs a built Terminal (BUILD, default /tmp/tbuild), mutter, and an installed Flatpak app to act as
-# the sandboxed caller (APP, default com.oculusdesktop.calculator; any app with python3 and PyGObject works).
+# the sandboxed caller (APP, default org.orbylis.calculator; any app with python3 and PyGObject works).
 # Run it where flatpak, meson and mutter are installed (the toolbox). Prints PASS/FAIL per check.
 set -u
 BUILD=${BUILD:-/tmp/tbuild}
-APP=${APP:-com.oculusdesktop.calculator}
+APP=${APP:-org.orbylis.calculator}
 SOCKET=terminal-e2e-$$
 export BUILD APP SOCKET
 exec dbus-run-session -- bash -c '
@@ -14,12 +14,12 @@ exec dbus-run-session -- bash -c '
     mutter_pid=$!
     for _ in $(seq 50); do [ -S "$XDG_RUNTIME_DIR/$SOCKET" ] && break; sleep 0.2; done
     export WAYLAND_DISPLAY=$SOCKET GDK_BACKEND=wayland GTK_A11Y=none NO_AT_BRIDGE=1
-    GSETTINGS_SCHEMA_DIR=$BUILD/data GSETTINGS_BACKEND=memory $BUILD/src/com.oculusdesktop.terminal --gapplication-service \
+    GSETTINGS_SCHEMA_DIR=$BUILD/data GSETTINGS_BACKEND=memory $BUILD/src/org.orbylis.terminal --gapplication-service \
         >$XDG_RUNTIME_DIR/$SOCKET.term.log 2>&1 &
     term_pid=$!
     for _ in $(seq 50); do
         gdbus call --session --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus \
-            --method org.freedesktop.DBus.NameHasOwner com.oculusdesktop.terminal.Launcher 2>/dev/null | grep -q true && break
+            --method org.freedesktop.DBus.NameHasOwner org.orbylis.terminal.Launcher 2>/dev/null | grep -q true && break
         sleep 0.2
     done
 
@@ -42,10 +42,10 @@ bus = Gio.bus_get_sync(Gio.BusType.SESSION)
 loop = GLib.MainLoop(); got = {}
 def on_exited(conn, sender, path, iface, name, params):
     got["sig"] = params.unpack(); loop.quit()
-bus.signal_subscribe(None, "com.oculusdesktop.terminal.Launcher", "Exited", None, None, 0, on_exited)
+bus.signal_subscribe(None, "org.orbylis.terminal.Launcher", "Exited", None, None, 0, on_exited)
 try:
-    reply = bus.call_sync("com.oculusdesktop.terminal.Launcher", "/com/oculusdesktop/terminal/Launcher",
-                          "com.oculusdesktop.terminal.Launcher", "RunInApp", GLib.Variant("(as)", (sys.argv[1:],)),
+    reply = bus.call_sync("org.orbylis.terminal.Launcher", "/org/orbylis/terminal/Launcher",
+                          "org.orbylis.terminal.Launcher", "RunInApp", GLib.Variant("(as)", (sys.argv[1:],)),
                           GLib.VariantType("(u)"), 0, 5000, None)
 except GLib.Error as e:
     print("ERROR", e.message); sys.exit(3)
@@ -56,8 +56,8 @@ PY
     check() { if eval "$2"; then echo "PASS $1"; else echo "FAIL $1"; fail=1; fi; }
 
     # 1. A host process (not a Flatpak) is refused
-    out=$(gdbus call --session --dest com.oculusdesktop.terminal.Launcher --object-path /com/oculusdesktop/terminal/Launcher \
-        --method com.oculusdesktop.terminal.Launcher.RunInApp "[\"true\"]" 2>&1)
+    out=$(gdbus call --session --dest org.orbylis.terminal.Launcher --object-path /org/orbylis/terminal/Launcher \
+        --method org.orbylis.terminal.Launcher.RunInApp "[\"true\"]" 2>&1)
     check "host caller refused" "echo \"\$out\" | grep -qi \"Only Flatpak apps\""
 
     # 2. An app without the name cannot see the service at all
@@ -65,13 +65,13 @@ PY
     check "app without the grant cannot reach it" "echo \"\$out\" | grep -q \"ERROR\""
 
     # 3. An app with the grant runs a program in its own sandbox; the exit status comes back
-    out=$(flatpak run --talk-name=com.oculusdesktop.terminal.Launcher --command=python3 $APP "$shared/client.py" \
+    out=$(flatpak run --talk-name=org.orbylis.terminal.Launcher --command=python3 $APP "$shared/client.py" \
         sh -c "echo \$FLATPAK_ID > \$XDG_RUNTIME_DIR/app/\$FLATPAK_ID/proof; exit 7" 2>&1)
     check "program runs and exit status 7 is reported" "echo \"\$out\" | grep -q \"EXITED (.*, 7)\""
     check "program ran inside the caller sandbox" "[ \"\$(cat \$shared/proof 2>/dev/null)\" = \"\$APP\" ]"
 
     # 4. Flatpak options in the caller words stay the program arguments
-    out=$(flatpak run --talk-name=com.oculusdesktop.terminal.Launcher --command=python3 $APP "$shared/client.py" \
+    out=$(flatpak run --talk-name=org.orbylis.terminal.Launcher --command=python3 $APP "$shared/client.py" \
         sh -c "test \"\$1\" = --filesystem=host" sh --filesystem=host 2>&1)
     check "flatpak options are arguments, not options" "echo \"\$out\" | grep -q \"EXITED (.*, 0)\""
 
@@ -81,7 +81,7 @@ PY
 import os
 from gi.repository import Gio, GLib
 bus = Gio.bus_get_sync(Gio.BusType.SESSION)
-name = "com.oculusdesktop.terminal.Launcher"
+name = "org.orbylis.terminal.Launcher"
 owner = bus.call_sync("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "GetNameOwner",
                       GLib.Variant("(s)", (name,)), None, 0, 5000, None).unpack()[0]
 marker = os.environ["MARKER"]
@@ -95,13 +95,13 @@ attempts = {
 for dest in (name, owner):
     for label, (interface, method, args) in attempts.items():
         try:
-            bus.call_sync(dest, "/com/oculusdesktop/terminal", interface, method, args, None, 0, 5000, None)
+            bus.call_sync(dest, "/org/orbylis/terminal", interface, method, args, None, 0, 5000, None)
             print("REACHED", label, dest)
         except GLib.Error as e:
             print("REFUSED", label, dest, e.message)
 PY
     rm -f "$XDG_RUNTIME_DIR/$SOCKET.escaped"
-    out=$(flatpak run --talk-name=com.oculusdesktop.terminal.Launcher --env=MARKER=$XDG_RUNTIME_DIR/$SOCKET.escaped \
+    out=$(flatpak run --talk-name=org.orbylis.terminal.Launcher --env=MARKER=$XDG_RUNTIME_DIR/$SOCKET.escaped \
         --command=python3 $APP "$shared/escape.py" 2>&1)
     sleep 2
     check "granted app cannot reach the main interfaces" \

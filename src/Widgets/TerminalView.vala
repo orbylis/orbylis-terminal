@@ -221,7 +221,7 @@ public class Terminal.TerminalView : Granite.Bin {
         /* Set up the virtual terminal */
         string[]? argv = null;
         if (toolbox) {
-            argv = { "oculus-toolbox-enter" };
+            argv = { "orbylis-toolbox-enter" };
         } else if (bridge_argv != null) {
             argv = bridge_argv;
             terminal_widget.bridge_argv = bridge_argv;

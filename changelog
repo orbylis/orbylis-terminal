@@ -1,70 +1,70 @@
-* Sun Dec 27 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-19
+* Sun Dec 27 2026 Orbylis Desktop <noreply@orbylis-desktop.invalid> - 27.0-19
 - feat: Dark and Light give the desktop theme's palette
 
-* Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-18
+* Sat Dec 26 2026 Orbylis Desktop <noreply@orbylis-desktop.invalid> - 27.0-18
 - feat: let the header and sidebar be see-through under Stained Glass
 
-* Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-17
+* Sat Dec 26 2026 Orbylis Desktop <noreply@orbylis-desktop.invalid> - 27.0-17
 - test: move shared setup and cleanup into GLib.Test fixtures
 
-* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-16
+* Fri Dec 25 2026 Orbylis Desktop <noreply@orbylis-desktop.invalid> - 27.0-16
 - test: cover the application, windows and tabs; fix what the tests found
 - feat: the Ask button uses the ai-ask icon
 
-* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-14
+* Fri Dec 25 2026 Orbylis Desktop <noreply@orbylis-desktop.invalid> - 27.0-14
 - ci: release from a green main
 - test: cover themes, colour preferences and the settings popover; run tests in CI
 
-* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-13
+* Fri Dec 25 2026 Orbylis Desktop <noreply@orbylis-desktop.invalid> - 27.0-13
 - Ask can read the last output and the selection (read only)
 - With AI off, Ctrl+Alt+A goes to the terminal again
 - Fullscreen keeps the close button on the side the Window Controls setting puts it
 
-* Wed Dec 23 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-12
+* Wed Dec 23 2026 Orbylis Desktop <noreply@orbylis-desktop.invalid> - 27.0-12
 - Fix a closed Ask pane taking half of the window (an empty strip at the right edge) when AI is on
 
-* Tue Dec 22 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-10
-- Ask about the output: a side pane that explains the last command's output, using the local model (oculus-marble7)
+* Tue Dec 22 2026 Orbylis Desktop <noreply@orbylis-desktop.invalid> - 27.0-10
+- Ask about the output: a side pane that explains the last command's output, using the local model (orbylis-marble7)
 
-* Sat Dec 19 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-9
+* Sat Dec 19 2026 Orbylis Desktop <noreply@orbylis-desktop.invalid> - 27.0-9
 - Support Terminal Intents and D-Bus activation; keep apps granted only the Launcher away from the main interfaces
 
-* Thu Dec 10 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-8
+* Thu Dec 10 2026 Orbylis Desktop <noreply@orbylis-desktop.invalid> - 27.0-8
 - Force a UTF-8 locale in the shell environment so programs such as flatpak do not print ? for Unicode glyphs
 
-* Thu Dec 10 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-7
-- Launcher bridge (com.oculusdesktop.terminal.Launcher): sandboxed apps can open a tab that runs a program in their own sandbox; D-Bus activatable
+* Thu Dec 10 2026 Orbylis Desktop <noreply@orbylis-desktop.invalid> - 27.0-7
+- Launcher bridge (org.orbylis.terminal.Launcher): sandboxed apps can open a tab that runs a program in their own sandbox; D-Bus activatable
 
-* Wed Dec 09 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-6
+* Wed Dec 09 2026 Orbylis Desktop <noreply@orbylis-desktop.invalid> - 27.0-6
 - Merge upstream elementary changes of 2026-12-09: release notes and translations
 
-* Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
-- Oculus Desktop 27.0: version and tag 27.0-1 (upstream base 8.1.0); app IDs are com.oculusdesktop.*
+* Sat Dec 05 2026 Orbylis Desktop <noreply@orbylis-desktop.invalid> - 27.0-1
+- Orbylis Desktop 27.0: version and tag 27.0-1 (upstream base 8.1.0); app IDs are org.orbylis.*
 
-* Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.0-9
+* Sat Dec 05 2026 Orbylis Desktop <noreply@orbylis-desktop.invalid> - 8.1.0-9
 - Tag 27.0-1: New Tab in Toolbox now lives in our repository instead of a carried patch
 
-* Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.0-8
+* Sat Dec 05 2026 Orbylis Desktop <noreply@orbylis-desktop.invalid> - 8.1.0-8
 - New Tab in Toolbox: drop-down next to the new tab button, Ctrl+Alt+Shift+T, launcher action; Toolbox tabs get their own icon and tint
 
-* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.0-7
+* Fri Dec 04 2026 Orbylis Desktop <noreply@orbylis-desktop.invalid> - 8.1.0-7
 - Ship the upstream license text with the package
 
-* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.0-6
-- AppStream metadata: drop the three Terminal screenshots that still show elementary OS; keep the Oculus default, light and find captures
+* Fri Dec 04 2026 Orbylis Desktop <noreply@orbylis-desktop.invalid> - 8.1.0-6
+- AppStream metadata: drop the three Terminal screenshots that still show elementary OS; keep the Orbylis default, light and find captures
 
-* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.0-5
+* Fri Dec 04 2026 Orbylis Desktop <noreply@orbylis-desktop.invalid> - 8.1.0-5
 - AppStream metadata: drop the stock screenshots that still show elementary OS or an empty state
 
-* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.0-4
-- AppStream metadata: serve screenshots from the Oculus repository and drop upstream issue links from release notes
+* Fri Dec 04 2026 Orbylis Desktop <noreply@orbylis-desktop.invalid> - 8.1.0-4
+- AppStream metadata: serve screenshots from the Orbylis repository and drop upstream issue links from release notes
 
-* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.0-3
-- AppStream metadata: developer is the Oculus Desktop Project, crediting upstream work by elementary, Inc.
+* Fri Dec 04 2026 Orbylis Desktop <noreply@orbylis-desktop.invalid> - 8.1.0-3
+- AppStream metadata: developer is the Orbylis Desktop Project, crediting upstream work by elementary, Inc.
 
-* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.0-2
-- AppStream metadata: drop elementary.io donation/translate/contact links; point homepage, help and bug tracker at Oculus Desktop
+* Fri Dec 04 2026 Orbylis Desktop <noreply@orbylis-desktop.invalid> - 8.1.0-2
+- AppStream metadata: drop elementary.io donation/translate/contact links; point homepage, help and bug tracker at Orbylis Desktop
 
-* Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.0-1
+* Thu Dec 03 2026 Orbylis Desktop <noreply@orbylis-desktop.invalid> - 8.1.0-1
 - Initial package from tag 8.1.0
 

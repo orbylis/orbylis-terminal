@@ -10,18 +10,18 @@ export BUILD GLIB_LIB=${GLIB_LIB:-}
 trap 'rm -rf "$T"' EXIT
 mkdir -p "$T/runtime" "$T/home/work dir" "$T/bin" "$T/schemas" "$T/data/dbus-1/services" "$T/data/applications"
 chmod 700 "$T/runtime"
-cp "$BUILD"/../../oculus-terminal/data/*.gschema.xml "$T/schemas/" 2>/dev/null ||
+cp "$BUILD"/../../orbylis-terminal/data/*.gschema.xml "$T/schemas/" 2>/dev/null ||
     cp "$(dirname "$0")"/../data/*.gschema.xml "$T/schemas/"
 glib-compile-schemas "$T/schemas" 2>/dev/null || cp "$BUILD/data/gschemas.compiled" "$T/schemas/"
 # The wrapper records the Wayland requests, which is how the checks count windows
 printf '#!/bin/sh\nWAYLAND_DEBUG=client exec "%s" --gapplication-service 2>"%s/wayland.log"\n' \
-    "$BUILD/src/com.oculusdesktop.terminal" "$T" >"$T/bin/terminal-service"
+    "$BUILD/src/org.orbylis.terminal" "$T" >"$T/bin/terminal-service"
 chmod +x "$T/bin/terminal-service"
 sed "s|^Exec=.*|Exec=$T/bin/terminal-service|" \
-    "$BUILD/data/com.oculusdesktop.terminal.service" >"$T/data/dbus-1/services/com.oculusdesktop.terminal.service"
-sed -e "s|^Exec=com.oculusdesktop.terminal|Exec=$BUILD/src/com.oculusdesktop.terminal|" -e '/^TryExec/d' \
-    "$BUILD/data/com.oculusdesktop.terminal.desktop" >"$T/data/applications/com.oculusdesktop.terminal.desktop"
-for stub in sudo oculus-toolbox-enter; do
+    "$BUILD/data/org.orbylis.terminal.service" >"$T/data/dbus-1/services/org.orbylis.terminal.service"
+sed -e "s|^Exec=org.orbylis.terminal|Exec=$BUILD/src/org.orbylis.terminal|" -e '/^TryExec/d' \
+    "$BUILD/data/org.orbylis.terminal.desktop" >"$T/data/applications/org.orbylis.terminal.desktop"
+for stub in sudo orbylis-toolbox-enter; do
     printf '#!/bin/sh\necho "$*" >"%s/%s.ran"\nexec sleep 60\n' "$T" "$stub" >"$T/bin/$stub"
     chmod +x "$T/bin/$stub"
 done

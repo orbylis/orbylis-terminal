@@ -9,8 +9,8 @@ import time
 
 from gi.repository import Gio, GLib
 
-NAME = "com.oculusdesktop.terminal"
-PATH = "/com/oculusdesktop/terminal"
+NAME = "org.orbylis.terminal"
+PATH = "/org/orbylis/terminal"
 T = os.environ["T"]
 HOME = os.environ["HOME"]
 bus = Gio.bus_get_sync(Gio.BusType.SESSION)
@@ -153,7 +153,7 @@ check("Activate opens a window with a shell", wait(lambda: windows() == 1 and le
 call("org.freedesktop.Application", "Activate", ({},), "(a{sv})")
 time.sleep(0.5)
 check("Activate again only presents it", windows() == 1 and len(terminals()) == 1, terminals())
-for action, marker in (("NewWindow", None), ("NewRootWindow", "sudo.ran"), ("NewToolboxWindow", "oculus-toolbox-enter.ran")):
+for action, marker in (("NewWindow", None), ("NewRootWindow", "sudo.ran"), ("NewToolboxWindow", "orbylis-toolbox-enter.ran")):
     quit_terminal()
     call("org.freedesktop.Application", "ActivateAction", (action, [], {}), "(sava{sv})")
     ok = wait(lambda: windows() == 1 and (marker is None or os.path.exists(f"{T}/{marker}")))
@@ -175,13 +175,13 @@ lib.g_desktop_app_info_set_as_default_for_intent.argtypes = [ctypes.c_void_p] + 
 lib.g_desktop_app_info_get_default_for_intent.restype = ctypes.c_void_p
 lib.g_app_info_get_id.restype = ctypes.c_char_p
 lib.g_app_info_get_id.argtypes = [ctypes.c_void_p]
-info = lib.g_desktop_app_info_new(b"com.oculusdesktop.terminal.desktop")
+info = lib.g_desktop_app_info_new(b"org.orbylis.terminal.desktop")
 print(lib.g_desktop_app_info_set_as_default_for_intent(info, b"org.freedesktop.Terminal1", None, None))
 default = lib.g_desktop_app_info_get_default_for_intent(b"org.freedesktop.Terminal1", None)
 print(lib.g_app_info_get_id(default).decode() if default else None)
 """
     out = os.popen(f"{sys.executable} -c {shlex.quote(probe)} 2>&1").read().split()
-    check("set and read the default terminal", out[-2:] == ["1", "com.oculusdesktop.terminal.desktop"], out)
+    check("set and read the default terminal", out[-2:] == ["1", "org.orbylis.terminal.desktop"], out)
     # From a cold start, launched by a process that stays around as launchers in the desktop do
     stay = f"""
 from gi.repository import Gio, GLib

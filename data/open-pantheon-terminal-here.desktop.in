@@ -1,10 +1,10 @@
 [Desktop Entry]
 Name=Terminal
-TryExec=com.oculusdesktop.terminal
-Exec=com.oculusdesktop.terminal -w %u
+TryExec=org.orbylis.terminal
+Exec=org.orbylis.terminal -w %u
 Icon=utilities-terminal
 Type=Application
 StartupNotify=true
-X-GNOME-Gettext-Domain=com.oculusdesktop.terminal
+X-GNOME-Gettext-Domain=org.orbylis.terminal
 NoDisplay=true
 MimeType=inode/directory;

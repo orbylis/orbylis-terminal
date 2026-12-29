@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 Oculus Desktop Project
+ * Copyright 2026 Orbylis Desktop Project
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -8,7 +8,7 @@
  *
  * Sandboxed apps reach the session bus through xdg-dbus-proxy, which runs inside the app's own sandbox root, so the
  * process ID the bus reports for the caller has the app's `/.flatpak-info` at `/proc/<pid>/root/.flatpak-info`.
- * The caller cannot choose the answer. The same code lives in oculus-settings-daemon (AppBridge); see
+ * The caller cannot choose the answer. The same code lives in orbylis-settings-daemon (AppBridge); see
  * docs/adr/0016-sandbox-bridges.md.
  */
 namespace Terminal.CallerInfo {

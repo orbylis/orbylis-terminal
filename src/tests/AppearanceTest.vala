@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 Oculus Desktop Project
+ * Copyright 2026 Orbylis Desktop Project
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -267,7 +267,7 @@ public class FakePortal : Object {
         if (namespace_ == "org.freedesktop.appearance" && key == "color-scheme") {
             return new Variant.variant (new Variant.uint32 (0));
         }
-        if (namespace_ != "io.elementary.settings-daemon.interface" || key != "theme") {
+        if (namespace_ != "org.orbylis.settings-daemon.interface" || key != "theme") {
             throw new DBusError.FAILED ("Requested setting not found");
         }
         return new Variant.variant (new Variant.string (theme));
@@ -304,7 +304,7 @@ public class FakePortal : Object {
         try {
             connection.emit_signal (
                 null, "/org/freedesktop/portal/desktop", "org.freedesktop.portal.Settings", "SettingChanged",
-                new Variant ("(ssv)", "io.elementary.settings-daemon.interface", "theme", new Variant.string (name))
+                new Variant ("(ssv)", "org.orbylis.settings-daemon.interface", "theme", new Variant.string (name))
             );
         } catch (Error e) {
             error (e.message);
@@ -340,7 +340,7 @@ public static int main (string[] args) {
         return 77;
     }
     Granite.init ();
-    Terminal.Application.settings = new GLib.Settings ("io.elementary.terminal.settings");
+    Terminal.Application.settings = new GLib.Settings ("org.orbylis.terminal.settings");
 
     // Every case starts from, and leaves, the default settings
     var suite = new TestSuite ("appearance");

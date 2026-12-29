@@ -2,8 +2,8 @@
 Name=Terminal
 GenericName=Terminal
 Comment=Use the command line
-TryExec=com.oculusdesktop.terminal
-Exec=com.oculusdesktop.terminal
+TryExec=org.orbylis.terminal
+Exec=org.orbylis.terminal
 # TRANSLATORS: Do NOT translate or transliterate this text (this is an icon file name)!
 Icon=utilities-terminal
 Type=Application
@@ -18,14 +18,14 @@ Actions=NewWindow;NewRootWindow;NewToolboxWindow;
 [Desktop Action NewWindow]
 Name=New Window
 Icon=window-new
-Exec=com.oculusdesktop.terminal -n
+Exec=org.orbylis.terminal -n
 
 [Desktop Action NewRootWindow]
 Name=New Root Tab
 Icon=dialog-password
-Exec=com.oculusdesktop.terminal -e "sudo -s"
+Exec=org.orbylis.terminal -e "sudo -s"
 
 [Desktop Action NewToolboxWindow]
 Name=New Toolbox Window
-Icon=oculus-toolbox-symbolic
-Exec=com.oculusdesktop.terminal -n -e oculus-toolbox-enter
+Icon=orbylis-toolbox-symbolic
+Exec=org.orbylis.terminal -n -e orbylis-toolbox-enter

@@ -15,7 +15,7 @@
    <value value="1" nick="Hide When Single Tab"/>
   </enum>
 
-  <schema path="/io/elementary/terminal/saved-state/" id="io.elementary.terminal.saved-state">
+  <schema path="/org/orbylis/terminal/saved-state/" id="org.orbylis.terminal.saved-state">
     <key name="window-height" type="i">
       <default>700</default>
       <summary>Most recent window height</summary>
@@ -54,7 +54,7 @@
     </key>
   </schema>
 
-  <schema path="/io/elementary/terminal/settings/" id="io.elementary.terminal.settings">
+  <schema path="/org/orbylis/terminal/settings/" id="org.orbylis.terminal.settings">
     <key name="scrollback-lines" type="i">
       <default>1000</default>
       <summary>Number of scrollback lines</summary>

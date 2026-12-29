@@ -22,7 +22,7 @@ public class Terminal.Application : Gtk.Application {
 
     public Application () {
         Object (
-            application_id: "com.oculusdesktop.terminal", /* Ensures only one instance runs */
+            application_id: "org.orbylis.terminal", /* Ensures only one instance runs */
             flags: ApplicationFlags.HANDLES_COMMAND_LINE | ApplicationFlags.CAN_OVERRIDE_APP_ID
         );
     }
@@ -335,13 +335,13 @@ public class Terminal.Application : Gtk.Application {
         Granite.init ();
         Adw.init ();
 
-        saved_state = new GLib.Settings ("io.elementary.terminal.saved-state");
-        settings = new GLib.Settings ("io.elementary.terminal.settings");
+        saved_state = new GLib.Settings ("org.orbylis.terminal.saved-state");
+        settings = new GLib.Settings ("org.orbylis.terminal.settings");
 
         new Themes (); // Start listening to gsettings to sync headerbar dark style preference
 
         var provider = new Gtk.CssProvider ();
-        provider.load_from_resource ("/com/oculusdesktop/terminal/Application.css");
+        provider.load_from_resource ("/org/orbylis/terminal/Application.css");
 
         /* Vte.Terminal itself registers its default styling with the APPLICATION priority:
          * https://gitlab.gnome.org/GNOME/vte/blob/0.68.0/src/vtegtk.cc#L844-847
@@ -383,7 +383,7 @@ public class Terminal.Application : Gtk.Application {
 
         var desktop_new_toolbox = new SimpleAction ("NewToolboxWindow", null);
         desktop_new_toolbox.activate.connect (() => {
-            open_window_with_command (Environment.get_home_dir (), "oculus-toolbox-enter");
+            open_window_with_command (Environment.get_home_dir (), "orbylis-toolbox-enter");
         });
         add_action (desktop_new_toolbox);
 

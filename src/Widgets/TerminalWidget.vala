@@ -69,9 +69,9 @@ namespace Terminal {
         public const string[] ACCELS_ZOOM_OUT = { "<Control>minus", "<Control>KP_Subtract", null };
 
         private const string SEND_PROCESS_FINISHED_BASH = "dbus-send --type=method_call " +
-                                                          "--session --dest=com.oculusdesktop.terminal " +
-                                                          "/com/oculusdesktop/terminal " +
-                                                          "com.oculusdesktop.terminal.ProcessFinished " +
+                                                          "--session --dest=org.orbylis.terminal " +
+                                                          "/org/orbylis/terminal " +
+                                                          "org.orbylis.terminal.ProcessFinished " +
                                                           "string:$PANTHEON_TERMINAL_ID " +
                                                           "string:\"$(fc -nl -1 | cut -c 3-)\" " +
                                                           "int32:\$__bp_last_ret_value >/dev/null 2>&1";
@@ -824,7 +824,7 @@ namespace Terminal {
         public GLib.Icon? get_tab_icon () {
             var state_icon = tab_state.to_icon ();
             if (state_icon == null && is_toolbox) {
-                return new GLib.ThemedIcon ("oculus-toolbox-symbolic");
+                return new GLib.ThemedIcon ("orbylis-toolbox-symbolic");
             }
 
             return state_icon;

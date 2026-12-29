@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 Oculus Desktop Project
+ * Copyright 2026 Orbylis Desktop Project
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -7,15 +7,15 @@
  * Lets a sandboxed Flatpak app show a program in a Terminal tab without being able to run anything on the host.
  *
  * Granting an app the Terminal's own bus name would let it run any command (`--execute`), so this is a separate name,
- * `com.oculusdesktop.terminal.Launcher`, with one method. The service works out the caller's app ID itself
+ * `org.orbylis.terminal.Launcher`, with one method. The service works out the caller's app ID itself
  * (CallerInfo) and always runs `flatpak run --command=<argv[0]> <caller app ID> <argv[1:]>`, so the program runs inside
  * the caller's own sandbox, with the caller's own permissions. The caller cannot name another app, pass a Flatpak
  * option, or pass an environment or working directory. See docs/adr/0016-sandbox-bridges.md.
  */
-[DBus (name = "com.oculusdesktop.terminal.Launcher")]
+[DBus (name = "org.orbylis.terminal.Launcher")]
 public class Terminal.Launcher : Object {
-    public const string BUS_NAME = "com.oculusdesktop.terminal.Launcher";
-    public const string OBJECT_PATH = "/com/oculusdesktop/terminal/Launcher";
+    public const string BUS_NAME = "org.orbylis.terminal.Launcher";
+    public const string OBJECT_PATH = "/org/orbylis/terminal/Launcher";
 
     public const int MAX_ARGS = 256;
     public const int MAX_ARG_BYTES = 64 * 1024;

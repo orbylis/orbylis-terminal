@@ -122,10 +122,10 @@ namespace Terminal {
             actions.add_action_entries (ACTION_ENTRIES, this);
             insert_action_group ("win", actions);
 
-            // Toolbox tabs need the helper shipped with Oculus Desktop
+            // Toolbox tabs need the helper shipped with Orbylis Desktop
             var toolbox_action = actions.lookup_action (ACTION_NEW_TOOLBOX_TAB) as SimpleAction;
             if (toolbox_action != null) {
-                toolbox_action.set_enabled (Environment.find_program_in_path ("oculus-toolbox-enter") != null);
+                toolbox_action.set_enabled (Environment.find_program_in_path ("orbylis-toolbox-enter") != null);
             }
             icon_name = "utilities-terminal";
 
@@ -680,7 +680,7 @@ namespace Terminal {
             } catch (Error e) {
                 warning ("Ask tools: %s", e.message);
             }
-            ask_panel.use_tools (tools, "com.oculusdesktop.terminal");
+            ask_panel.use_tools (tools, "org.orbylis.terminal");
 
             ask_panel.add_css_class ("ask-pane");
 
