@@ -46,6 +46,8 @@ namespace Terminal {
         public unowned Adw.TabPage? tab;
 
         private const string ACTION_OPEN_IN_BROWSER = "term.open-in-browser";
+        private const string ACTION_OPEN_LINK = "term.open-link";
+        private const string ACTION_COPY_LINK = "term.copy-link";
         private const string ACTION_COPY = "term.copy";
         private const string ACTION_COPY_OUTPUT = "term.copy-output";
         private const string ACTION_CLEAR_SCREEN = "term.clear-screen";
@@ -103,6 +105,8 @@ namespace Terminal {
             "(?:mailto:)?" + USERCHARS_CLASS + "[" + USERCHARS + ".]*\\@" + HOSTCHARS_CLASS + "+\\." + HOST,
             "(?:news:|man:|info:)[[:alnum:]\\Q^_{|}~!\"#$%&'()*+,./;:=?`\\E]+"
         };
+
+        private const int MAX_TOOLTIP_CHARS = 200;
 
         public const double MIN_SCALE = 0.25;
         public const double MAX_SCALE = 4.0;
@@ -259,6 +263,7 @@ namespace Terminal {
 
             /* Make Links Clickable */
             this.clickable (REGEX_STRINGS);
+            notify["hovered-link"].connect (update_link_tooltip);
 
             // Setup Actions
             var action_group = new GLib.SimpleActionGroup ();
@@ -269,6 +274,15 @@ namespace Terminal {
             open_in_browser_action.set_enabled (false);
             open_in_browser_action.activate.connect (open_in_browser);
             action_group.add_action (open_in_browser_action);
+
+            // Both are only offered in the menu of a link
+            var open_link_action = new GLib.SimpleAction ("open-link", null);
+            open_link_action.activate.connect (open_in_browser);
+            action_group.add_action (open_link_action);
+
+            var copy_link_action = new GLib.SimpleAction ("copy-link", null);
+            copy_link_action.activate.connect (copy_link);
+            action_group.add_action (copy_link_action);
 
             copy_action = new GLib.SimpleAction ("copy", null);
             copy_action.set_enabled (false);
@@ -308,18 +322,40 @@ namespace Terminal {
             action_group.add_action (select_all_action);
         }
 
+        private void update_link_tooltip () {
+            if (hovered_link == null) {
+                tooltip_text = null;
+                return;
+            }
+
+            // The address as well: a hyperlink's text need not be where it goes
+            var uri = Utils.link_to_uri (hovered_link);
+            if (uri.char_count () > MAX_TOOLTIP_CHARS) {
+                uri = uri.substring (0, uri.index_of_nth_char (MAX_TOOLTIP_CHARS)) + "…";
+            }
+
+            tooltip_text = "%s\n%s".printf (uri, _("Ctrl+click to open"));
+        }
+
+        private void copy_link () {
+            if (link_uri != null) {
+                Gdk.Display.get_default ().get_clipboard ().set_text (Utils.link_to_uri (link_uri));
+            }
+        }
+
         private void pointer_focus () {
             // If this event caused focus-in then we need to suppress following hyperlinks on button release.
             allow_hyperlink = has_focus;
         }
 
         private void secondary_pressed (Gtk.GestureSingle gesture, double x, double y) {
-            if (has_foreground_process ()) {
+            link_uri = get_link (x, y);
+
+            // A running program gets the click, unless it is on a link
+            if (link_uri == null && has_foreground_process ()) {
                 gesture.set_state (DENIED);
                 return;
             }
-
-            link_uri = get_link (x, y);
 
             if (link_uri != null) {
                 copy_action.set_enabled (true);
@@ -406,6 +442,8 @@ namespace Terminal {
                     var cell_width = get_char_width ();
                     var cell_height = get_char_height ();
                     var vadj = vadjustment.value;
+                    // The menu of the keyboard is not about a link the pointer was on earlier
+                    link_uri = null;
                     popup_context_menu (col * cell_width, (row - vadj) * cell_height);
                     break;
 
@@ -586,7 +624,14 @@ namespace Terminal {
             terminal_clear_reset_section.append_item (reset_menuitem);
 
             var context_menu_model = new Menu ();
-            context_menu_model.append_item (open_in_browser_menuitem);
+            if (link_uri != null) {
+                var link_section = new Menu ();
+                link_section.append (_("Open Link"), ACTION_OPEN_LINK);
+                link_section.append (_("Copy Link Address"), ACTION_COPY_LINK);
+                context_menu_model.append_section (null, link_section);
+            } else {
+                context_menu_model.append_item (open_in_browser_menuitem);
+            }
             context_menu_model.append_section (null, terminal_action_section);
             context_menu_model.append_section (null, terminal_clear_reset_section);
 
@@ -1393,11 +1438,7 @@ namespace Terminal {
                     return shell_location_file.get_uri ();
                 }
             } else {
-                if (!link_uri.contains ("://")) {
-                    link_uri = "http://" + link_uri;
-                }
-
-                return link_uri;
+                return Utils.link_to_uri (link_uri);
             }
         }
     }

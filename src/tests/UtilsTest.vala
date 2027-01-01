@@ -22,6 +22,24 @@ void work_down () {
     Posix.system ("rm -rf " + Shell.quote (work));
 }
 
+void test_link_to_uri () {
+    string[,] cases = {
+        { "https://example.org/a", "https://example.org/a" },
+        { "mailto:a@example.org", "mailto:a@example.org" },
+        { "magnet:?xt=urn:btih:abc", "magnet:?xt=urn:btih:abc" },
+        { "a@example.org", "mailto:a@example.org" },
+        { "www.example.org", "http://www.example.org" },
+        { "www.example.org:8080/a", "http://www.example.org:8080/a" },
+        { "ftp.example.org/a@b", "http://ftp.example.org/a@b" },
+        { "file://localhost/tmp/a", "file:///tmp/a" },
+        { "file://" + Environment.get_host_name () + "/tmp/a", "file:///tmp/a" },
+        { "file://elsewhere.invalid/tmp/a", "file://elsewhere.invalid/tmp/a" }
+    };
+    for (var i = 0; i < cases.length[0]; i++) {
+        assert_cmpstr (Terminal.Utils.link_to_uri (cases[i, 0]), CompareOperator.EQ, cases[i, 1]);
+    }
+}
+
 void test_sanitize_path () {
     var home = Environment.get_home_dir ();
     assert_cmpstr (Terminal.Utils.sanitize_path ("~/a", "/srv/here"), CompareOperator.EQ, "file://" + home + "/a");
@@ -101,6 +119,7 @@ public int main (string[] args) {
 
     Test.init (ref args);
     Test.add_func ("/utils/sanitize-path", test_sanitize_path);
+    Test.add_func ("/utils/link-to-uri", test_link_to_uri);
     Test.add_func ("/utils/parent-path", test_parent_path);
     var files = new TestSuite ("files");
     files.add (new TestCase ("local-uri", work_up, test_local_uri, work_down));

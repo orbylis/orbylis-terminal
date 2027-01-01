@@ -21,6 +21,9 @@ BuildRequires:  sassc
 BuildRequires:  git
 BuildRequires:  pkgconfig(gee-0.8)
 BuildRequires:  pkgconfig(ghostty-gtk-1)
+# hovered_link
+BuildRequires:  libghostty-gtk-devel >= 0.1.0-7
+Requires:       libghostty-gtk%{?_isa} >= 0.1.0-7
 BuildRequires:  pkgconfig(gio-2.0)
 BuildRequires:  pkgconfig(glib-2.0)
 BuildRequires:  pkgconfig(gobject-2.0)

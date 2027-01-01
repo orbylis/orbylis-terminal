@@ -759,6 +759,65 @@ void test_context_menu () {
     wait_for (() => find_all (window, typeof (Gtk.PopoverMenu)).length == menus_before, "the menu to be taken away");
 }
 
+// As the pointer resting at (x, y) would: the widget's own motion controllers are told
+void hover (Terminal.TerminalWidget term, double x, double y) {
+    var controllers = term.observe_controllers ();
+    for (var i = 0; i < controllers.get_n_items (); i++) {
+        var motion = controllers.get_item (i) as Gtk.EventControllerMotion;
+        if (motion != null) {
+            motion.motion (x, y);
+        }
+    }
+}
+
+// The labels of a menu's first section
+string[] first_section (Gtk.PopoverMenu menu) {
+    string[] labels = {};
+    var section = menu.menu_model.get_item_link (0, Menu.LINK_SECTION);
+    for (var i = 0; section != null && i < section.get_n_items (); i++) {
+        labels += (string) section.get_item_attribute_value (i, Menu.ATTRIBUTE_LABEL, VariantType.STRING);
+    }
+    return labels;
+}
+
+void test_link () {
+    settings ().set_string ("shell", "/bin/sh");
+    var window = new_window (folder ("link"));
+    var term = window.current_terminal;
+    var x = term.get_char_width () * 1.5;
+    var y = term.get_char_height () * 0.5;
+    var menus_before = find_all (window, typeof (Gtk.PopoverMenu)).length;
+
+    // A program that stays running, with a hyperlink whose text is not its address
+    term.feed_child (("printf '\\033[H\\033[2J\\033]8;;https://example.org/target\\033\\\\shown" +
+                      "\\033]8;;\\033\\\\\\n'; sleep 60\n").data);
+    wait_for (() => term.has_foreground_process () && term.check_match_at (x, y, null) != null, "the link");
+
+    hover (term, x, y);
+    assert_cmpstr (term.tooltip_text, CompareOperator.EQ, "https://example.org/target\nCtrl+click to open");
+    hover (term, x, term.get_char_height () * 5.5);
+    assert_null (term.tooltip_text);
+
+    // The menu of a link opens over a running program
+    var long_press = (Gtk.GestureLongPress) controller (term, typeof (Gtk.GestureLongPress));
+    long_press.pressed (x, y);
+    wait_for (() => context_menu (window) != null, "the link's menu");
+    var menu = context_menu (window);
+    assert_cmpstr (string.joinv (", ", first_section (menu)), CompareOperator.EQ, "Open Link, Copy Link Address");
+    assert_true (menu.activate_action ("term.copy-link", null));
+    wait_for (() => clipboard_text () == "https://example.org/target", "the address to be copied");
+    assert_true (menu.activate_action ("term.open-link", null));
+    wait_for (() => count (open_log, "https://example.org/target") == 1, "the link to be opened");
+    menu.popdown ();
+    wait_for (() => find_all (window, typeof (Gtk.PopoverMenu)).length == menus_before, "the menu to be taken away");
+
+    // Beside the link the click is the program's
+    long_press.pressed (x, term.get_char_height () * 5.5);
+    spin (200);
+    assert_null (context_menu (window));
+    term.kill_fg ();
+}
+
 void test_zoom () {
     state ().set_double ("zoom", 2.0);
     // As outside the tests, where opening a tab also saves
@@ -1163,9 +1222,9 @@ done
 
     var apps = folder ("data/applications");
     FileUtils.set_contents (Path.build_filename (apps, "opener.desktop"),
-                            "[Desktop Entry]\nType=Application\nName=Opener\nExec=opener %U\nMimeType=inode/directory;\n");
+                            "[Desktop Entry]\nType=Application\nName=Opener\nExec=opener %U\nMimeType=inode/directory;x-scheme-handler/https;\n");
     FileUtils.set_contents (Path.build_filename (apps, "mimeapps.list"),
-                            "[Default Applications]\ninode/directory=opener.desktop\n");
+                            "[Default Applications]\ninode/directory=opener.desktop\nx-scheme-handler/https=opener.desktop\n");
 }
 
 // Every case starts from default settings and empty logs, and closes what it opened
@@ -1231,6 +1290,7 @@ public int main (string[] args) {
     add_case ("/terminal/paste", test_paste);
     add_case ("/terminal/output-and-copy", test_output_and_copy);
     add_case ("/terminal/context-menu", test_context_menu);
+    add_case ("/terminal/link", test_link);
     add_case ("/terminal/zoom", test_zoom);
     add_case ("/terminal/settings", test_settings_reach_terminals);
     add_case ("/window/search-and-fullscreen", test_search_and_fullscreen);

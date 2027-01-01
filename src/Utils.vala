@@ -211,6 +211,25 @@ namespace Terminal.Utils {
         return false;
     }
 
+    /* The URI to open for a link found in the terminal: a hyperlink's own, or the one meant by the text. */
+    public string link_to_uri (string link) {
+        // A scheme has no dot here, so that "www.host:80" is not taken for one
+        var scheme = Uri.parse_scheme (link);
+        if (scheme != null && !("." in scheme)) {
+            // `ls --hyperlink` names this computer, which is more than opening a local file takes
+            foreach (unowned var host in new string[] { Environment.get_host_name (), "localhost" }) {
+                var prefix = "file://%s/".printf (host);
+                if (link.has_prefix (prefix)) {
+                    return "file:///" + link.substring (prefix.length);
+                }
+            }
+
+            return link;
+        }
+
+        return ("@" in link && !("/" in link) ? "mailto:" : "http://") + link;
+    }
+
     public static AppInfo? get_default_app_for_uri (string? uri) {
         if (uri == null) {
             return null;
